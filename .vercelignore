@@ -2,3 +2,5 @@ _whatsapp-photo-backup
 logo-options.html
 docs
 README.md
+dev-server.mjs
+.local-store

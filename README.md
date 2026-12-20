@@ -32,33 +32,35 @@ A catalog website for a shop that sells watches, earbuds and gadgets. Customers 
 | --- | --- |
 | ![Footer](docs/footer.jpg) | <img src="docs/mobile-hero.jpg" width="230" alt="Mobile hero"> <img src="docs/mobile-catalog.jpg" width="230" alt="Mobile catalog"> |
 
+## Admin panel
+
+The owner signs in at `/admin.html` with a password and can add a product, change one, or delete one. The shop reads its products from the server, so a change shows on the site as soon as it is saved.
+
+- A new product gets the next free code. A deleted product's code is never used again.
+- A photo chosen in the panel is cut to a square and made smaller before it is uploaded.
+- On Vercel the catalog and uploaded photos are kept in a Blob store. The password is the `ADMIN_PASSWORD` setting of the Vercel project.
+
 ## How it is built
 
-Plain HTML, CSS and JavaScript. There is no framework and no build step.
+Plain HTML, CSS and JavaScript, with no framework and no build step. One small server function handles the catalog.
 
 | File | What it holds |
 | --- | --- |
 | `index.html` | The page, including the hero watch drawn in SVG |
-| `css/styles.css` | All styles |
-| `js/products.js` | The catalog: name, price, shelf and photo for each product |
+| `css/styles.css` | Shop styles |
+| `js/products.js` | The shelves, and the code that loads the products |
 | `js/app.js` | Catalog grid, search, filters, cart and the WhatsApp order message |
 | `js/hero.js` | The hero watch, which shows the real time and changes as you scroll |
-| `images/products/` | Product photos |
+| `admin.html`, `js/admin.js`, `css/admin.css` | The admin panel |
+| `api/products.js` | Reads the catalog and saves changes from the admin panel |
+| `api/_store.js` | Where the catalog is kept: Vercel Blob online, a local folder on your computer |
+| `data/products.json` | The starting catalog |
+| `images/products/` | Product photos that ship with the site |
 
 ## Run it on your computer
 
 ```bash
-python3 -m http.server 4173
+ADMIN_PASSWORD=choose-a-test-password node dev-server.mjs
 ```
 
-Then open http://localhost:4173.
-
-## Change the catalog
-
-Each product is one row in `js/products.js`:
-
-```js
-['Ladies fashion watch', 1250, 'L', 'SZ-004'],
-```
-
-The product code comes from the row's position, so add new products at the end of the list. To remove a product, replace its row with `null` so the other codes stay the same.
+Then open http://localhost:4174 for the shop and http://localhost:4174/admin.html for the admin panel. Changes made here are saved in the `.local-store` folder and do not touch the live site.

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | Shamim Zaki</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="css/styles.css?v=33">
+  <link rel="stylesheet" href="css/admin.css?v=33">
+</head>
+<body class="admin">
+
+  <!-- Sign in -->
+  <main class="gate" id="gate">
+    <form class="gate-card" id="login" autocomplete="off">
+      <span class="eyebrow">Shamim Zaki admin</span>
+      <h1>Sign in to <em>manage products</em>.</h1>
+      <label class="a-field"><span>Admin password</span>
+        <input type="password" id="password" required autocomplete="current-password">
+      </label>
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit" id="login-btn">Sign in</button>
+      <a class="gate-back" href="/">Back to the shop</a>
+    </form>
+  </main>
+
+  <!-- Panel -->
+  <div class="panel" id="panel" hidden>
+    <header class="a-head">
+      <div class="a-head-in">
+        <a class="a-brand" href="/" target="_blank" rel="noopener">Shamim Zaki <span>admin</span></a>
+        <div class="a-head-actions">
+          <a class="btn a-btn-light" href="/" target="_blank" rel="noopener"><i class="ph-bold ph-arrow-square-out" aria-hidden="true"></i><span>View shop</span></a>
+          <button class="btn a-btn-light" id="logout"><i class="ph-bold ph-sign-out" aria-hidden="true"></i><span>Sign out</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="a-main">
+      <p class="a-warn" id="warn" role="status" hidden></p>
+      <div class="a-top">
+        <div>
+          <h1><span id="count">0</span> products</h1>
+          <p class="a-sub">Changes show on the shop as soon as you save them.</p>
+        </div>
+        <button class="btn btn-primary" id="add"><i class="ph-bold ph-plus" aria-hidden="true"></i>New product</button>
+      </div>
+
+      <div class="a-tools">
+        <label class="a-search"><i class="ph-bold ph-magnifying-glass" aria-hidden="true"></i>
+          <input type="search" id="q" placeholder="Search by name or code" aria-label="Search products">
+        </label>
+        <div class="chips" id="cat-chips" role="group" aria-label="Filter by shelf"></div>
+      </div>
+
+      <ul class="a-list" id="list"></ul>
+      <p class="a-empty" id="none" hidden>No product matches that search.</p>
+    </main>
+  </div>
+
+  <!-- Add or edit -->
+  <dialog class="a-dialog" id="editor" aria-labelledby="editor-title">
+    <form id="form" novalidate>
+      <div class="a-dialog-head">
+        <h2 id="editor-title">New product</h2>
+        <button type="button" class="a-x" data-close aria-label="Close"><i class="ph-bold ph-x" aria-hidden="true"></i></button>
+      </div>
+      <div class="a-form">
+        <div class="a-photo">
+          <div class="a-photo-box" id="photo-box"><i class="ph-bold ph-camera" aria-hidden="true"></i><span>No photo yet</span></div>
+          <label class="btn a-btn-light a-file"><i class="ph-bold ph-upload-simple" aria-hidden="true"></i><span id="photo-label">Choose photo</span>
+            <input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+          </label>
+          <button type="button" class="a-link" id="photo-remove" hidden>Remove photo</button>
+          <p class="a-hint">The photo is cut to a square and made smaller for you.</p>
+        </div>
+        <div class="a-fields">
+          <label class="a-field"><span>Product name</span>
+            <input type="text" id="f-name" maxlength="120" required>
+          </label>
+          <div class="a-row">
+            <label class="a-field"><span>Price (Rs)</span>
+              <input type="number" id="f-price" min="1" step="1" inputmode="numeric" required>
+            </label>
+            <label class="a-field"><span>Shelf</span>
+              <select id="f-cat" required></select>
+            </label>
+          </div>
+          <label class="a-field"><span>Note <small>(optional, such as a colour)</small></span>
+            <input type="text" id="f-note" maxlength="120">
+          </label>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="a-dialog-foot">
+        <button type="button" class="btn a-btn-light" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="save">Save product</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Delete -->
+  <dialog class="a-dialog a-small" id="confirm" aria-labelledby="confirm-title">
+    <div class="a-dialog-head">
+      <h2 id="confirm-title">Delete this product?</h2>
+    </div>
+    <p class="a-confirm-text" id="confirm-text"></p>
+    <p class="form-error" id="confirm-error" role="alert" hidden></p>
+    <div class="a-dialog-foot">
+      <button type="button" class="btn a-btn-light" id="confirm-no">Keep it</button>
+      <button type="button" class="btn a-btn-danger" id="confirm-yes">Delete product</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/admin.js?v=33"></script>
+</body>
+</html>

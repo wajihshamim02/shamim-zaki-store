@@ -1,0 +1,11 @@
+{
+  "name": "shamim-zaki-store",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^1.0.0"
+  }
+}

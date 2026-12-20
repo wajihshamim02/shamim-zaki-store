@@ -22,7 +22,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state.cart)); } catch (e) { /* private mode */ } }
 
   /* ---------- Hero facts and category tiles ---------- */
-  const minOf = (list) => Math.min(...list.map((p) => p.price));
+  const minOf = (list) => (list.length ? Math.min(...list.map((p) => p.price)) : 0);
   $$('[data-count]').forEach((el) => { el.textContent = PRODUCTS.length; });
   $$('[data-min]').forEach((el) => { el.textContent = rs(minOf(PRODUCTS)); });
 
@@ -31,7 +31,7 @@
     return `<li><button class="cat" data-cat="${c.id}" style="--tint:var(--t-${c.id})">
       <img src="images/products/${PHOTOS[c.photo]}.jpg" alt="" loading="lazy" width="96" height="96">
       <span class="cat-meta"><strong>${esc(c.label)}</strong>
-      <span>${list.length} items from ${rs(minOf(list))}</span></span></button></li>`;
+      <span>${list.length ? list.length + ' items from ' + rs(minOf(list)) : 'Coming soon'}</span></span></button></li>`;
   }).join('');
   $('#cats').addEventListener('click', (e) => {
     const b = e.target.closest('[data-cat]');

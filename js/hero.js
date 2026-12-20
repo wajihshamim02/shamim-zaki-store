@@ -40,7 +40,7 @@
     const list = PRODUCTS.filter((p) => p.cat === cat.id);
     document.getElementById('tag-step').textContent = '0' + (i + 1) + ' / 04';
     document.getElementById('tag-name').textContent = cat.label;
-    document.getElementById('tag-meta').textContent = list.length + ' items from ' + rs(Math.min(...list.map((p) => p.price)));
+    document.getElementById('tag-meta').textContent = list.length ? list.length + ' items from ' + rs(Math.min(...list.map((p) => p.price))) : 'Coming soon';
     dots.forEach((d, n) => d.classList.toggle('on', n === i));
     tag.classList.remove('swap'); void tag.offsetWidth; tag.classList.add('swap');
   }
