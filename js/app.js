@@ -28,10 +28,11 @@
 
   $('#cats').innerHTML = CATEGORIES.map((c) => {
     const list = PRODUCTS.filter((p) => p.cat === c.id);
-    return `<li><button class="cat" data-cat="${c.id}" style="--tint:var(--t-${c.id})">
-      <img src="images/products/${PHOTOS[c.photo]}.jpg" alt="" loading="lazy" width="96" height="96">
+    return `<li><button class="cat" data-cat="${c.id}">
+      <img src="images/products/${PHOTOS[c.photo]}.jpg" alt="" loading="lazy" width="800" height="800">
       <span class="cat-meta"><strong>${esc(c.label)}</strong>
-      <span>${list.length ? list.length + ' items from ' + rs(minOf(list)) : 'Coming soon'}</span></span></button></li>`;
+      <span>${list.length ? list.length + ' items from ' + rs(minOf(list)) : 'Coming soon'}</span></span>
+      <span class="cat-go" aria-hidden="true"><i class="ph ph-arrow-right"></i></span></button></li>`;
   }).join('');
   $('#cats').addEventListener('click', (e) => {
     const b = e.target.closest('[data-cat]');
@@ -63,11 +64,44 @@
 
   function control(p) {
     const q = state.cart[p.code] || 0;
-    if (!q) return `<button class="btn add" data-add="${p.code}" aria-label="Add ${esc(p.name)} to cart"><i class="ph-bold ph-plus" aria-hidden="true"></i><span>Add</span></button>`;
+    if (!q) return `<button class="btn add" data-add="${p.code}" aria-label="Add ${esc(p.name)} to cart"><i class="ph ph-plus" aria-hidden="true"></i><span>Add</span></button>`;
     return `<span class="stepper" role="group" aria-label="Quantity of ${esc(p.name)}">
-      <button data-dec="${p.code}" aria-label="Remove one"><i class="ph-bold ph-minus" aria-hidden="true"></i></button>
+      <button data-dec="${p.code}" aria-label="Remove one"><i class="ph ph-minus" aria-hidden="true"></i></button>
       <output>${q}</output>
-      <button data-inc="${p.code}" aria-label="Add one"><i class="ph-bold ph-plus" aria-hidden="true"></i></button></span>`;
+      <button data-inc="${p.code}" aria-label="Add one"><i class="ph ph-plus" aria-hidden="true"></i></button></span>`;
+  }
+
+  function cardHTML(p, isNew) {
+    return `
+      <li class="card" data-code="${p.code}">
+        <div class="card-media">
+          ${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="600" height="600">` : `<div class="no-photo"><i class="ph ph-camera" aria-hidden="true"></i><span>Photo on WhatsApp</span></div>`}
+          <span class="card-cat${isNew ? ' new' : ''}">${isNew ? 'New arrival' : esc(catLabel[p.cat])}</span>
+        </div>
+        <div class="card-body">
+          <span class="code">${isNew ? esc(catLabel[p.cat]) : p.code}</span>
+          <h3>${esc(p.name)}</h3>
+          ${p.note ? `<span class="note">${esc(p.note)}</span>` : ''}
+          <div class="card-foot"><span class="price">${rs(p.price)}</span><span class="card-control" data-control>${control(p)}</span></div>
+        </div>
+      </li>`;
+  }
+  function watchImages(root) {
+    $$('img', root).forEach((im) => {
+      const done = () => im.classList.add('loaded');
+      if (im.complete) done(); else { im.addEventListener('load', done); im.addEventListener('error', done); }
+    });
+  }
+
+  /* New arrivals: the three newest products that have their own photo. */
+  function renderArrivals() {
+    const num = (p) => parseInt(p.code.replace(/\D/g, ''), 10) || 0;
+    const newest = [...PRODUCTS].sort((a, b) => num(b) - num(a));
+    const own = newest.filter((p) => /SZ-\d+\.(jpe?g|png|webp)/i.test(p.img || ''));
+    const pick = (own.length >= 3 ? own : newest).slice(0, 3);
+    const box = $('#arrivals-grid');
+    box.innerHTML = pick.map((p) => cardHTML(p, true)).join('');
+    watchImages(box);
   }
 
   function renderGrid() {
@@ -77,25 +111,10 @@
     $('#result-line').textContent = list.length === 1 ? '1 product' : list.length + ' products';
     empty.hidden = list.length > 0;
     grid.hidden = list.length === 0;
-    grid.innerHTML = list.slice(0, state.shown).map((p) => `
-      <li class="card" data-code="${p.code}" style="--tint:var(--t-${p.cat})">
-        <div class="card-media">
-          ${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="600" height="600">` : `<div class="no-photo"><i class="ph-bold ph-camera" aria-hidden="true"></i><span>Photo on WhatsApp</span></div>`}
-          <span class="card-cat">${esc(catLabel[p.cat])}</span>
-          <span class="price">${rs(p.price)}</span>
-          <span class="card-control" data-control>${control(p)}</span>
-        </div>
-        <div class="card-body">
-          <span class="code">${p.code}</span>
-          <h3>${esc(p.name)}</h3>
-          ${p.note ? `<span class="note">${esc(p.note)}</span>` : ''}
-        </div>
-      </li>`).join('');
-    $$('img', grid).forEach((im) => {
-      const done = () => im.classList.add('loaded');
-      if (im.complete) done(); else { im.addEventListener('load', done); im.addEventListener('error', done); }
-    });
+    grid.innerHTML = list.slice(0, state.shown).map((p) => cardHTML(p)).join('');
+    watchImages(grid);
     $('#more').hidden = list.length <= state.shown;
+    document.dispatchEvent(new CustomEvent('sz:grid'));
   }
   $('#clear').addEventListener('click', () => { $('#search').value = ''; state.q = ''; setCat('all'); });
 
@@ -104,8 +123,7 @@
     const q = Math.max(0, Math.min(99, (state.cart[code] || 0) + delta));
     if (q) state.cart[code] = q; else delete state.cart[code];
     save();
-    const cell = $(`.card[data-code="${code}"] [data-control]`);
-    if (cell) cell.innerHTML = control(byCode[code]);
+    $$(`.card[data-code="${code}"] [data-control]`).forEach((cell) => { cell.innerHTML = control(byCode[code]); });
     renderCart();
   }
   document.addEventListener('click', (e) => {
@@ -132,17 +150,17 @@
     const total = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
     $$('[data-cart-count]').forEach((el) => { el.textContent = count; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); });
     $('#cart-lines').innerHTML = lines.length ? lines.map(({ p, qty }) => `
-      <li class="line" style="--tint:var(--t-${p.cat})">${p.img ? `<img src="${p.img}" alt="" width="60" height="60">` : `<span class="line-nophoto"><i class="ph-bold ph-camera" aria-hidden="true"></i></span>`}
+      <li class="line" style="--tint:var(--t-${p.cat})">${p.img ? `<img src="${p.img}" alt="" width="60" height="60">` : `<span class="line-nophoto"><i class="ph ph-camera" aria-hidden="true"></i></span>`}
         <div class="line-info"><span class="line-name">${esc(p.name)}</span>
           <span class="line-code">${p.code} · ${rs(p.price)} each</span>
           <div class="line-row"><span class="stepper" role="group" aria-label="Quantity of ${esc(p.name)}">
-            <button data-dec="${p.code}" aria-label="Remove one"><i class="ph-bold ph-minus" aria-hidden="true"></i></button>
+            <button data-dec="${p.code}" aria-label="Remove one"><i class="ph ph-minus" aria-hidden="true"></i></button>
             <output>${qty}</output>
-            <button data-inc="${p.code}" aria-label="Add one"><i class="ph-bold ph-plus" aria-hidden="true"></i></button></span>
+            <button data-inc="${p.code}" aria-label="Add one"><i class="ph ph-plus" aria-hidden="true"></i></button></span>
             <span class="line-price">${rs(p.price * qty)}</span></div>
           <button class="remove" data-remove="${p.code}">Remove</button>
         </div></li>`).join('') : `
-      <li class="cart-empty"><i class="ph-bold ph-shopping-bag-open" aria-hidden="true"></i>
+      <li class="cart-empty"><i class="ph ph-shopping-bag-open" aria-hidden="true"></i>
         <strong>Your cart is empty</strong>
         <p>Add a watch or a pair of earbuds and it will show up here, ready to send on WhatsApp.</p></li>`;
     $('#cart-total').textContent = rs(total);
@@ -190,6 +208,7 @@
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     menu.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
   }
   toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
@@ -207,18 +226,12 @@
   }, { rootMargin: '-40% 0px -55% 0px' });
   $$('main section[id]').forEach((s) => spy.observe(s));
 
-  /* ---------- Scroll reveals ---------- */
-  if (reduced) { $$('.reveal').forEach((el) => el.classList.add('in')); }
-  else {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -10% 0px' });
-    $$('.reveal').forEach((el) => io.observe(el));
-  }
-
   $('#year').textContent = new Date().getFullYear();
+  renderArrivals();
   renderGrid();
   renderCart();
+  window.__szReady = true;
+  document.dispatchEvent(new CustomEvent('sz:ready'));
 })();
 
 // Footer shelf links open that shelf in the shop

@@ -10,135 +10,170 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="images/products/gents-1.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#FFF8EF">
+  <meta name="theme-color" content="#0C0C0E">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Caveat:wght@600&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
-  <link rel="stylesheet" href="css/styles.css?v=33">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="css/styles.css?v=40">
+  <!-- Animations start hidden only while the Motion script is on its way; if it never arrives, everything shows. -->
+  <script>
+    document.documentElement.classList.add('motion-pending');
+    setTimeout(function () { if (!window.__motion) document.documentElement.classList.remove('motion-pending'); }, 2500);
+  </script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "motion": "https://cdn.jsdelivr.net/npm/motion@12.43.0/+esm"
+    }
+  }
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
 
   <header class="nav" id="nav">
     <a class="brand" href="#top" aria-label="Shamim Zaki home">Shamim Zak<svg class="bud" viewBox="0 0 36 78" aria-hidden="true"><circle cx="16" cy="16" r="16"/><rect x="18" y="14" width="15" height="64" rx="7.5"/></svg><span>.</span></a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#categories">Shelves</a>
+      <a href="#arrivals">New</a>
+      <a href="#categories">Collections</a>
       <a href="#shop">Shop</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-actions">
+      <a class="nav-wa" href="https://wa.me/923002504286" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i><span>WhatsApp</span></a>
       <button class="cart-btn" data-open-cart aria-label="Open cart">
-        <i class="ph-bold ph-shopping-bag" aria-hidden="true"></i>
+        <i class="ph ph-shopping-bag" aria-hidden="true"></i>
         <span class="cart-count" data-cart-count>0</span>
       </button>
-      <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
     </div>
   </header>
 
   <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
-    <a href="#categories">Shelves</a>
+    <a href="#arrivals">New arrivals</a>
+    <a href="#categories">Collections</a>
     <a href="#shop">Shop</a>
     <a href="#how">How it works</a>
     <a href="#faq">FAQ</a>
-    <a href="https://wa.me/923002504286" target="_blank" rel="noopener">Chat on WhatsApp</a>
+    <a class="mm-wa" href="https://wa.me/923002504286" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Chat on WhatsApp</a>
   </nav>
 
   <main id="main">
-    <!-- Hero: one watch, pinned. Scrolling changes it into each kind of watch on the shelf. -->
+    <!-- Hero: a dark panel with a 3D watch (Three.js) that shows the visitor's own time. -->
     <section class="hero" id="top">
-      <div class="pin" id="pin">
-        <span class="floater f1" aria-hidden="true"><i class="ph-bold ph-headphones"></i></span>
-        <span class="floater f2" aria-hidden="true"><i class="ph-bold ph-lightning"></i></span>
-        <span class="floater f3" aria-hidden="true"><i class="ph-bold ph-music-notes"></i></span>
-        <span class="floater f4" aria-hidden="true"><i class="ph-bold ph-usb"></i></span>
-        <span class="floater f5" aria-hidden="true"><i class="ph-bold ph-bluetooth"></i></span>
+      <div class="hero-panel">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-stage" id="stage">
+          <canvas id="watch3d" aria-label="A wristwatch in 3D, showing your current time" role="img"></canvas>
+          <img class="hero-fallback" src="images/products/gents-5.jpg" alt="" width="800" height="800">
+        </div>
 
         <div class="hero-copy">
-          <span class="badge"><span data-count>127</span> products · order on WhatsApp</span>
-          <h1>Good time <em>on your wrist</em>, good sound <em>in your ear</em>.</h1>
-          <p>Watches, earbuds and handy gadgets from the Shamim Zaki catalog, with every price in rupees. Fill your cart here and send it on WhatsApp.</p>
-          <div class="row">
-            <a class="btn btn-primary" href="#shop">Shop the catalog</a>
-            <a class="btn btn-white" href="#categories">See the shelves</a>
+          <p class="kicker" data-in>Watches · Earbuds · Gadgets</p>
+          <h1 data-in>Good time <em>on your wrist</em>, good sound in your ear.</h1>
+          <p class="lede" data-in>The full Shamim Zaki catalog with every price in rupees. Fill your cart here and send the order on WhatsApp.</p>
+          <div class="row" data-in>
+            <a class="btn btn-light" href="#shop">Explore the catalog</a>
+            <a class="btn btn-ghost" href="#categories">View collections<i class="ph ph-arrow-right" aria-hidden="true"></i></a>
           </div>
         </div>
 
-        <div class="watch-wrap" id="watch-wrap" data-variant="0">
-          <div class="blob" aria-hidden="true"></div>
-          <svg id="watch" viewBox="0 0 400 700" role="img" aria-label="A wristwatch showing your current time">
-            <defs><linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f767e"/><stop offset="0.18" stop-color="#eef1f4"/><stop offset="0.38" stop-color="#aab1b9"/><stop offset="0.55" stop-color="#ffffff"/><stop offset="0.78" stop-color="#8f969e"/><stop offset="1" stop-color="#5d646c"/></linearGradient><linearGradient id="gGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5d12"/><stop offset="0.18" stop-color="#f3d27a"/><stop offset="0.38" stop-color="#c9952c"/><stop offset="0.55" stop-color="#fff0b3"/><stop offset="0.78" stop-color="#b67f1f"/><stop offset="1" stop-color="#7a500e"/></linearGradient><linearGradient id="gRose" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#96574a"/><stop offset="0.18" stop-color="#f3c6b7"/><stop offset="0.38" stop-color="#d99a89"/><stop offset="0.55" stop-color="#ffe4d9"/><stop offset="0.78" stop-color="#c27c6b"/><stop offset="1" stop-color="#8a4d41"/></linearGradient><linearGradient id="gResin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#08090b"/><stop offset="0.18" stop-color="#2c2f36"/><stop offset="0.38" stop-color="#131519"/><stop offset="0.55" stop-color="#353941"/><stop offset="0.78" stop-color="#101216"/><stop offset="1" stop-color="#050607"/></linearGradient><linearGradient id="gTitan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e7073"/><stop offset="0.18" stop-color="#d6d8da"/><stop offset="0.38" stop-color="#a3a5a8"/><stop offset="0.55" stop-color="#f0f1f2"/><stop offset="0.78" stop-color="#85878a"/><stop offset="1" stop-color="#5c5e61"/></linearGradient><linearGradient id="gOrange" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8430f"/><stop offset="0.18" stop-color="#ff8a48"/><stop offset="0.38" stop-color="#ea6420"/><stop offset="0.55" stop-color="#ff9d66"/><stop offset="0.78" stop-color="#cf5216"/><stop offset="1" stop-color="#a23a0b"/></linearGradient><linearGradient id="gSteelD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f767e"/><stop offset="0.18" stop-color="#eef1f4"/><stop offset="0.38" stop-color="#aab1b9"/><stop offset="0.55" stop-color="#ffffff"/><stop offset="0.78" stop-color="#8f969e"/><stop offset="1" stop-color="#5d646c"/></linearGradient><linearGradient id="gGoldD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5d12"/><stop offset="0.18" stop-color="#f3d27a"/><stop offset="0.38" stop-color="#c9952c"/><stop offset="0.55" stop-color="#fff0b3"/><stop offset="0.78" stop-color="#b67f1f"/><stop offset="1" stop-color="#7a500e"/></linearGradient><linearGradient id="gRoseD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#96574a"/><stop offset="0.18" stop-color="#f3c6b7"/><stop offset="0.38" stop-color="#d99a89"/><stop offset="0.55" stop-color="#ffe4d9"/><stop offset="0.78" stop-color="#c27c6b"/><stop offset="1" stop-color="#8a4d41"/></linearGradient><linearGradient id="gResinD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#08090b"/><stop offset="0.18" stop-color="#2c2f36"/><stop offset="0.38" stop-color="#131519"/><stop offset="0.55" stop-color="#353941"/><stop offset="0.78" stop-color="#101216"/><stop offset="1" stop-color="#050607"/></linearGradient><linearGradient id="gTitanD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e7073"/><stop offset="0.18" stop-color="#d6d8da"/><stop offset="0.38" stop-color="#a3a5a8"/><stop offset="0.55" stop-color="#f0f1f2"/><stop offset="0.78" stop-color="#85878a"/><stop offset="1" stop-color="#5c5e61"/></linearGradient><linearGradient id="gGoldV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="0.5" stop-color="#d9a93a"/><stop offset="1" stop-color="#8a5d12"/></linearGradient><linearGradient id="gRoseV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9e0"/><stop offset="0.5" stop-color="#dba08f"/><stop offset="1" stop-color="#96574a"/></linearGradient><linearGradient id="gBevel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.45"/><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/></linearGradient><linearGradient id="gFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="0.1" stop-color="#fff"/><stop offset="0.9" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="gLcd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aeb9a4"/><stop offset="1" stop-color="#8f9b88"/></linearGradient><linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="gDialK" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#343844"/><stop offset="0.7" stop-color="#14161d"/><stop offset="1" stop-color="#050609"/></radialGradient><radialGradient id="gDialG" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#2f8a6e"/><stop offset="0.7" stop-color="#14523f"/><stop offset="1" stop-color="#082a20"/></radialGradient><mask id="mFade" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="700"><rect width="400" height="700" fill="url(#gFade)"/></mask><pattern id="pGents" x="125" y="0" width="150" height="52" patternUnits="userSpaceOnUse"><rect width="150" height="52" fill="#3a3d42"/><rect x="0" y="1" width="39" height="24" rx="3" fill="url(#gSteel)"/><rect x="0" y="1" width="39" height="24" rx="3" fill="url(#gBevel)"/><rect x="111" y="1" width="39" height="24" rx="3" fill="url(#gSteel)"/><rect x="111" y="1" width="39" height="24" rx="3" fill="url(#gBevel)"/><rect x="0" y="27" width="39" height="24" rx="3" fill="url(#gSteel)"/><rect x="0" y="27" width="39" height="24" rx="3" fill="url(#gBevel)"/><rect x="111" y="27" width="39" height="24" rx="3" fill="url(#gSteel)"/><rect x="111" y="27" width="39" height="24" rx="3" fill="url(#gBevel)"/><rect x="41" y="-12" width="68" height="24" rx="3" fill="url(#gGold)"/><rect x="41" y="-12" width="68" height="24" rx="3" fill="url(#gBevel)"/><rect x="41" y="14" width="68" height="24" rx="3" fill="url(#gGold)"/><rect x="41" y="14" width="68" height="24" rx="3" fill="url(#gBevel)"/><rect x="41" y="40" width="68" height="24" rx="3" fill="url(#gGold)"/><rect x="41" y="40" width="68" height="24" rx="3" fill="url(#gBevel)"/></pattern><pattern id="pLadies" x="158" y="0" width="84" height="24" patternUnits="userSpaceOnUse"><rect width="84" height="24" fill="#6b3d34"/><rect x="0" y="0.5" width="19" height="11" rx="3" fill="url(#gRose)"/><rect x="0" y="0.5" width="19" height="11" rx="3" fill="url(#gBevel)"/><rect x="64" y="0.5" width="20" height="11" rx="3" fill="url(#gRose)"/><rect x="64" y="0.5" width="20" height="11" rx="3" fill="url(#gBevel)"/><rect x="0" y="12.5" width="19" height="11" rx="3" fill="url(#gRose)"/><rect x="0" y="12.5" width="19" height="11" rx="3" fill="url(#gBevel)"/><rect x="64" y="12.5" width="20" height="11" rx="3" fill="url(#gRose)"/><rect x="64" y="12.5" width="20" height="11" rx="3" fill="url(#gBevel)"/><rect x="20" y="-5.5" width="43" height="11" rx="3" fill="url(#gRose)"/><rect x="20" y="-5.5" width="43" height="11" rx="3" fill="url(#gBevel)"/><rect x="20" y="6.5" width="43" height="11" rx="3" fill="url(#gRose)"/><rect x="20" y="6.5" width="43" height="11" rx="3" fill="url(#gBevel)"/><rect x="20" y="18.5" width="43" height="11" rx="3" fill="url(#gRose)"/><rect x="20" y="18.5" width="43" height="11" rx="3" fill="url(#gBevel)"/></pattern><pattern id="pRib" x="0" y="0" width="400" height="20" patternUnits="userSpaceOnUse"><rect width="400" height="20" fill="url(#gBevel)" opacity=".55"/><rect y="19" width="400" height="1" fill="#000" opacity=".35"/></pattern><clipPath id="cDial0"><circle cx="200" cy="350" r="110"/></clipPath><clipPath id="cDial1"><rect x="144" y="278" width="112" height="144" rx="12"/></clipPath><clipPath id="cDial3"><rect x="92" y="222" width="216" height="256" rx="46"/></clipPath></defs>
-            <g class="w w0"><g mask="url(#mFade)"><rect x="125" y="0" width="150" height="232" fill="url(#pGents)"/><rect x="125" y="468" width="150" height="232" fill="url(#pGents)"/></g><path d="M112 236q4-34 30-36h116q26 2 30 36zM112 464q4 34 30 36h116q26-2 30-36z" fill="url(#gSteel)"/><path d="M112 236q4-34 30-36h116q26 2 30 36zM112 464q4 34 30 36h116q26-2 30-36z" fill="url(#gBevel)" opacity=".6"/><rect x="336" y="334" width="26" height="32" rx="5" fill="url(#gGold)"/><rect x="340" y="335" width="1.5" height="30" fill="#000" opacity=".28"/><rect x="344" y="335" width="1.5" height="30" fill="#000" opacity=".28"/><rect x="348" y="335" width="1.5" height="30" fill="#000" opacity=".28"/><rect x="352" y="335" width="1.5" height="30" fill="#000" opacity=".28"/><rect x="356" y="335" width="1.5" height="30" fill="#000" opacity=".28"/><circle cx="200" cy="350" r="142" fill="url(#gSteelD)"/><circle cx="200" cy="350" r="142" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.5"/><circle cx="200" cy="350" r="132" fill="url(#gGoldD)"/><circle cx="200" cy="350" r="132" fill="none" stroke="#5a3b08" stroke-opacity=".6" stroke-width="1"/><circle cx="200" cy="350" r="116" fill="#3b2606"/><circle cx="200" cy="350" r="113" fill="url(#gGoldV)"/><circle cx="200" cy="350" r="110" fill="url(#gDialK)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(6 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(12 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(18 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(24 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(36 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(42 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(48 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(54 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(66 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(72 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(78 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(84 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(96 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(102 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(108 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(114 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(126 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(132 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(138 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(144 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(156 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(162 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(168 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(174 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(186 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(192 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(198 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(204 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(216 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(222 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(228 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(234 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(246 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(252 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(258 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(264 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(276 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(282 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(288 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(294 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(306 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(312 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(318 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(324 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(336 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(342 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(348 200 350)"/><rect x="199.500" y="243" width="1" height="5" fill="#fff" opacity=".5" transform="rotate(354 200 350)"/><rect x="196" y="252" width="8" height="22" rx="1.5" fill="url(#gGoldV)" transform="rotate(30 200 350)"/><rect x="199" y="254" width="2" height="18" fill="#fff" opacity=".55" transform="rotate(30 200 350)"/><rect x="196" y="252" width="8" height="22" rx="1.5" fill="url(#gGoldV)" transform="rotate(60 200 350)"/><rect x="199" y="254" width="2" height="18" fill="#fff" opacity=".55" transform="rotate(60 200 350)"/><rect x="196" y="252" width="8" height="22" rx="1.5" fill="url(#gGoldV)" transform="rotate(120 200 350)"/><rect x="199" y="254" width="2" height="18" fill="#fff" opacity=".55" transform="rotate(120 200 350)"/><rect x="196" y="252" width="8" height="22" rx="1.5" fill="url(#gGoldV)" transform="rotate(150 200 350)"/><rect x="199" y="254" width="2" height="18" fill="#fff" opacity=".55" transform="rotate(150 200 350)"/><rect x="196" y="252" width="8" height="30" rx="1.5" fill="url(#gGoldV)" transform="rotate(180 200 350)"/><rect x="199" y="254" width="2" height="26" fill="#fff" opacity=".55" transform="rotate(180 200 350)"/><rect x="196" y="252" width="8" height="22" rx="1.5" fill="url(#gGoldV)" transform="rotate(210 200 350)"/><rect x="199" y="254" width="2" height="18" fill="#fff" opacity=".55" transform="rotate(210 200 350)"/><rect x="196" y="252" width="8" height="22" rx="1.5" fill="url(#gGoldV)" transform="rotate(240 200 350)"/><rect x="199" y="254" width="2" height="18" fill="#fff" opacity=".55" transform="rotate(240 200 350)"/><rect x="196" y="252" width="8" height="30" rx="1.5" fill="url(#gGoldV)" transform="rotate(270 200 350)"/><rect x="199" y="254" width="2" height="26" fill="#fff" opacity=".55" transform="rotate(270 200 350)"/><rect x="196" y="252" width="8" height="22" rx="1.5" fill="url(#gGoldV)" transform="rotate(300 200 350)"/><rect x="199" y="254" width="2" height="18" fill="#fff" opacity=".55" transform="rotate(300 200 350)"/><rect x="196" y="252" width="8" height="22" rx="1.5" fill="url(#gGoldV)" transform="rotate(330 200 350)"/><rect x="199" y="254" width="2" height="18" fill="#fff" opacity=".55" transform="rotate(330 200 350)"/><text x="200" y="283" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="32" fill="url(#gGoldV)">XII</text><text x="200" y="312" text-anchor="middle" font-family="'Bricolage Grotesque', Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="2.5" fill="#efe7d2">SHAMIM ZAKI</text><text x="200" y="402" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="8" letter-spacing="3" fill="#cfc7b2">QUARTZ</text><rect x="254" y="337" width="52" height="26" rx="3" fill="url(#gGoldV)"/><rect x="256" y="339" width="29" height="22" rx="2" fill="#f5f2e9"/><rect x="287" y="339" width="17" height="22" rx="2" fill="#f5f2e9"/><text x="270.500" y="354" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="10.5" fill="#c0281f" data-dow>SAT</text><text x="295.500" y="354" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="10.5" fill="#15171c" data-date>19</text><g class="h-hand"><path d="M200 284l7 64-7 16-7-16z" fill="url(#gGoldV)" stroke="#5a3b08" stroke-width=".6"/><path d="M200 296l2.500 50h-5z" fill="#f7f4ea"/></g><g class="m-hand"><path d="M200 250l5.500 98-5.500 18-5.500-18z" fill="url(#gGoldV)" stroke="#5a3b08" stroke-width=".6"/><path d="M200 264l2 82h-4z" fill="#f7f4ea"/></g><g class="s-hand"><rect x="199.200" y="246" width="1.600" height="132" fill="#f0cf6a"/><circle cx="200" cy="378" r="3.500" fill="#f0cf6a"/></g><circle cx="200" cy="350" r="7.500" fill="url(#gGoldD)" stroke="#5a3b08" stroke-width=".6"/><circle cx="200" cy="350" r="2.500" fill="#2a1c05"/><g clip-path="url(#cDial0)"><ellipse cx="150" cy="286" rx="120" ry="70" fill="url(#gGlass)" transform="rotate(-38 150 286)"/></g></g>
-            <g class="w w1"><g mask="url(#mFade)"><rect x="158" y="36" width="84" height="232" fill="url(#pLadies)"/><rect x="158" y="432" width="84" height="232" fill="url(#pLadies)"/></g><path d="M148 270q2-22 20-24h64q18 2 20 24zM148 430q2 22 20 24h64q18-2 20-24z" fill="url(#gRose)"/><rect x="270" y="341" width="13" height="18" rx="4" fill="url(#gRose)"/><rect x="126" y="260" width="148" height="180" rx="28" fill="url(#gRoseD)"/><rect x="126" y="260" width="148" height="180" rx="28" fill="none" stroke="#5c2f26" stroke-opacity=".45"/><rect x="134" y="268" width="132" height="164" rx="22" fill="url(#gRoseV)"/><rect x="141" y="275" width="118" height="150" rx="15" fill="#5c2f26"/><rect x="144" y="278" width="112" height="144" rx="12" fill="url(#gDialG)"/><rect x="153" y="287" width="94" height="126" rx="6" fill="none" stroke="#f3c6b7" stroke-opacity=".55" stroke-width="1"/><text x="200" y="309" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" fill="url(#gRoseV)">XII</text><text x="200" y="408" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" fill="url(#gRoseV)">VI</text><rect x="158" y="348" width="14" height="4" rx="1" fill="url(#gRoseV)"/><rect x="228" y="348" width="14" height="4" rx="1" fill="url(#gRoseV)"/><text x="200" y="330" text-anchor="middle" font-family="'Bricolage Grotesque', Arial, sans-serif" font-weight="800" font-size="8" letter-spacing="1.800" fill="#f6e6dc">SHAMIM ZAKI</text><text x="200" y="384" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="6" letter-spacing="2" fill="#d9c5b8">QUARTZ</text><g class="h-hand"><path d="M200 314l3.500 36-3.500 8-3.500-8z" fill="url(#gRoseV)" stroke="#5c2f26" stroke-width=".4"/></g><g class="m-hand"><path d="M200 296l3 54-3 9-3-9z" fill="url(#gRoseV)" stroke="#5c2f26" stroke-width=".4"/></g><g class="s-hand"><rect x="199.500" y="294" width="1" height="70" fill="#ffe4d9"/></g><circle cx="200" cy="350" r="4.500" fill="url(#gRoseD)" stroke="#5c2f26" stroke-width=".5"/><g clip-path="url(#cDial1)"><ellipse cx="170" cy="304" rx="80" ry="46" fill="url(#gGlass)" transform="rotate(-40 170 304)"/></g></g>
-            <g class="w w2"><g mask="url(#mFade)"><rect x="126" y="0" width="148" height="240" rx="10" fill="url(#gResin)"/><rect x="126" y="0" width="148" height="240" fill="url(#pRib)"/><rect x="140" y="0" width="6" height="240" fill="#000" opacity=".35"/><rect x="254" y="0" width="6" height="240" fill="#000" opacity=".35"/><rect x="126" y="460" width="148" height="240" rx="10" fill="url(#gResin)"/><rect x="126" y="460" width="148" height="240" fill="url(#pRib)"/><rect x="140" y="460" width="6" height="240" fill="#000" opacity=".35"/><rect x="254" y="460" width="6" height="240" fill="#000" opacity=".35"/><ellipse cx="200" cy="556" rx="7" ry="8" fill="#000"/><ellipse cx="200" cy="558" rx="7" ry="8" fill="none" stroke="#3a3e46" stroke-width="1"/><ellipse cx="200" cy="590" rx="7" ry="8" fill="#000"/><ellipse cx="200" cy="592" rx="7" ry="8" fill="none" stroke="#3a3e46" stroke-width="1"/><ellipse cx="200" cy="624" rx="7" ry="8" fill="#000"/><ellipse cx="200" cy="626" rx="7" ry="8" fill="none" stroke="#3a3e46" stroke-width="1"/></g><rect x="346" y="336" width="24" height="28" rx="5" fill="url(#gSteel)" transform="rotate(32 200 350)"/><rect x="346" y="336" width="24" height="28" rx="5" fill="url(#gSteel)" transform="rotate(148 200 350)"/><rect x="346" y="336" width="24" height="28" rx="5" fill="url(#gSteel)" transform="rotate(212 200 350)"/><rect x="346" y="336" width="24" height="28" rx="5" fill="url(#gSteel)" transform="rotate(328 200 350)"/><polygon points="338.6,407.4 257.4,488.6 142.6,488.6 61.4,407.4 61.4,292.6 142.6,211.4 257.4,211.4 338.6,292.6" fill="url(#gResinD)" stroke="#15171b" stroke-width="22" stroke-linejoin="round"/><polygon points="338.6,407.4 257.4,488.6 142.6,488.6 61.4,407.4 61.4,292.6 142.6,211.4 257.4,211.4 338.6,292.6" fill="url(#gResinD)" stroke="url(#gResinD)" stroke-width="16" stroke-linejoin="round"/><circle cx="200" cy="350" r="132" fill="#0b0c0f" stroke="#2c2f36" stroke-width="2"/><circle cx="200" cy="350" r="116" fill="none" stroke="#2B6BFF" stroke-width="5"/><circle cx="200" cy="350" r="116" fill="none" stroke="#9cc0ff" stroke-opacity=".5" stroke-width="1"/><circle cx="200" cy="350" r="111" fill="#15171c"/><text x="200" y="226" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="9" letter-spacing="2" fill="#9aa0ab" transform="rotate(-45 200 350)">LIGHT</text><text x="200" y="226" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="9" letter-spacing="2" fill="#9aa0ab" transform="rotate(45 200 350)">START</text><text x="200" y="232" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="9" letter-spacing="2" fill="#9aa0ab" transform="rotate(-135 200 350) rotate(180 200 228)">MODE</text><text x="200" y="232" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="9" letter-spacing="2" fill="#9aa0ab" transform="rotate(135 200 350) rotate(180 200 228)">RESET</text><rect x="146" y="266" width="108" height="30" rx="6" fill="url(#gLcd)" stroke="#000" stroke-opacity=".6"/><text x="200" y="287" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="15" letter-spacing="2" fill="#141a12" data-day>SAT 19</text><rect x="112" y="304" width="176" height="92" rx="10" fill="url(#gLcd)" stroke="#000" stroke-opacity=".6" stroke-width="1.5"/><rect x="112" y="304" width="176" height="14" rx="7" fill="#000" opacity=".12"/><text x="200" y="372" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-weight="500" font-size="56" letter-spacing="-1" fill="#11160f" data-clock>10:08</text><text x="200" y="420" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="8" letter-spacing="2.500" fill="#9aa0ab">WATER RESIST</text><text x="200" y="436" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="8" letter-spacing="2.500" fill="#5d8dff">5 BAR · SPORT</text><g clip-path="url(#cDial0)"><ellipse cx="150" cy="286" rx="120" ry="70" fill="url(#gGlass)" opacity=".7" transform="rotate(-38 150 286)"/></g></g>
-            <g class="w w3"><g mask="url(#mFade)"><rect x="128" y="0" width="144" height="236" rx="12" fill="url(#gOrange)"/><rect x="128" y="0" width="144" height="236" fill="url(#pRib)"/><rect x="128" y="464" width="144" height="236" rx="12" fill="url(#gOrange)"/><rect x="128" y="464" width="144" height="236" fill="url(#pRib)"/></g><rect x="64" y="326" width="16" height="48" rx="6" fill="url(#gOrange)"/><rect x="314" y="296" width="22" height="110" rx="10" fill="url(#gTitan)"/><rect x="326" y="312" width="22" height="42" rx="7" fill="url(#gTitan)"/><rect x="328" y="316" width="18" height="1.300" fill="#000" opacity=".35"/><rect x="328" y="320" width="18" height="1.300" fill="#000" opacity=".35"/><rect x="328" y="324" width="18" height="1.300" fill="#000" opacity=".35"/><rect x="328" y="328" width="18" height="1.300" fill="#000" opacity=".35"/><rect x="328" y="332" width="18" height="1.300" fill="#000" opacity=".35"/><rect x="328" y="336" width="18" height="1.300" fill="#000" opacity=".35"/><rect x="328" y="340" width="18" height="1.300" fill="#000" opacity=".35"/><rect x="328" y="344" width="18" height="1.300" fill="#000" opacity=".35"/><rect x="328" y="348" width="18" height="1.300" fill="#000" opacity=".35"/><rect x="345" y="312" width="3" height="42" rx="1.500" fill="#ea6420"/><rect x="326" y="366" width="12" height="28" rx="5" fill="url(#gTitan)"/><rect x="76" y="206" width="248" height="288" rx="60" fill="url(#gTitanD)"/><rect x="76" y="206" width="248" height="288" rx="60" fill="none" stroke="#000" stroke-opacity=".3"/><rect x="81" y="211" width="238" height="278" rx="55" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.200"/><rect x="88" y="218" width="224" height="264" rx="50" fill="#1b1c1f"/><rect x="92" y="222" width="216" height="256" rx="46" fill="#000"/><text x="118" y="270" font-family="'DM Mono', Menlo, monospace" font-size="15" letter-spacing="1.500" fill="#ff8a48" data-day>SAT 19</text><text x="282" y="270" text-anchor="end" font-family="'DM Mono', Menlo, monospace" font-size="13" fill="#8fd18f">100%</text><text x="200" y="372" text-anchor="middle" font-family="'Bricolage Grotesque', Arial, sans-serif" font-weight="800" font-size="84" letter-spacing="-3" fill="#fff" data-clock>10:08</text><circle cx="136" cy="424" r="17" fill="none" stroke="#ff3b6b" stroke-opacity=".25" stroke-width="6"/><circle cx="136" cy="424" r="17" fill="none" stroke="#ff3b6b" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="72 100" transform="rotate(-90 136 424)"/><text x="136" y="462" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="7.500" letter-spacing="1.200" fill="#9a9ca3">MOVE</text><circle cx="200" cy="424" r="17" fill="none" stroke="#9be15d" stroke-opacity=".25" stroke-width="6"/><circle cx="200" cy="424" r="17" fill="none" stroke="#9be15d" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="58 100" transform="rotate(-90 200 424)"/><text x="200" y="462" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="7.500" letter-spacing="1.200" fill="#9a9ca3">STEPS</text><circle cx="264" cy="424" r="17" fill="none" stroke="#4cc9ff" stroke-opacity=".25" stroke-width="6"/><circle cx="264" cy="424" r="17" fill="none" stroke="#4cc9ff" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="84 100" transform="rotate(-90 264 424)"/><text x="264" y="462" text-anchor="middle" font-family="'DM Mono', Menlo, monospace" font-size="7.500" letter-spacing="1.200" fill="#9a9ca3">HEART</text><g clip-path="url(#cDial3)"><rect x="40" y="200" width="200" height="160" fill="url(#gGlass)" opacity=".55" transform="rotate(-30 140 280)"/></g></g>
-          </svg>
-          <p class="scribble" aria-hidden="true">it shows your time!
-            <svg viewBox="0 0 90 50"><path d="M4 8c30-8 62 6 78 34M82 42l-14-3M82 42l1-14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </p>
-          <div class="tag" id="tag">
-            <span class="tag-step" id="tag-step">01 / 04</span>
-            <strong id="tag-name">Gents watches</strong>
-            <span id="tag-meta">43 items from Rs 1,050</span>
-            <button class="btn btn-ink btn-sm" id="tag-btn">See this shelf</button>
-          </div>
-        </div>
-        <ol class="dots" id="dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+        <ul class="hero-facts" data-in>
+          <li><strong><span data-count data-countup>127</span></strong><span>products in the catalog</span></li>
+          <li><strong data-min>Rs 450</strong><span>prices start from</span></li>
+          <li><strong>6</strong><span>collections to browse</span></li>
+        </ul>
+        <p class="hero-time" data-in><span class="pulse" aria-hidden="true"></span>The watch shows your time<b id="clock-label">10:08</b></p>
       </div>
     </section>
 
-    <!-- Shelves -->
+    <!-- New arrivals -->
+    <section id="arrivals">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <span class="eyebrow">Just added</span>
+          <h2>New arrivals</h2>
+          <p>The latest pieces to reach the counter.</p>
+        </div>
+        <ul class="arrivals" id="arrivals-grid" data-stagger></ul>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head split reveal">
+          <h2>Four steps from this page <em>to your doorstep</em>.</h2>
+          <a class="btn btn-ink" href="#shop">Start shopping</a>
+        </div>
+        <div class="board reveal">
+          <article class="b-cell b1"><span class="no">1.</span><div><h3>Pick your products</h3><p>Filter by collection or search by name, then add what you like to the cart.</p></div></article>
+          <article class="b-cell b2"><span class="no">2.</span><div><h3>Check your cart</h3><p>The cart adds up your total in rupees and keeps it saved on your phone.</p></div></article>
+          <figure class="b-photo"><img src="images/products/gents-1.jpg" alt="A gold gents watch on a dark surface" loading="lazy" width="800" height="800"></figure>
+          <article class="b-cell b3"><span class="no">3.</span><div><h3>Send it on WhatsApp</h3><p>One button opens WhatsApp with the codes, quantities and total already written.</p></div></article>
+          <article class="b-cell b4"><span class="no">4.</span><div><h3>Confirm in chat</h3><p>We check stock and agree delivery and payment with you. Nothing is charged on this site.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collections -->
     <section id="categories">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow">The shelves</span>
-          <h2>Six shelves, <em>one catalog</em>.</h2>
-          <p>Tap a shelf and the shop shows only that kind of product.</p>
+        <div class="section-head center reveal">
+          <span class="eyebrow">Collections</span>
+          <h2>Find your kind of piece</h2>
+          <p>Tap a collection and the shop shows only that kind of product.</p>
         </div>
-        <ul class="cats reveal" id="cats"></ul>
+        <ul class="cats" id="cats" data-stagger></ul>
       </div>
     </section>
 
     <!-- Featured earbuds -->
     <section id="featured">
       <div class="wrap">
-        <div class="feat-panel reveal">
-          <div class="section-head">
-            <span class="eyebrow">Featured earbuds</span>
-            <h2>Three pairs, <em>in stock now</em>.</h2>
+        <div class="feat-panel">
+          <div class="section-head split reveal">
+            <div>
+              <span class="eyebrow">Featured earbuds</span>
+              <h2>Three pairs, <em>in stock now</em>.</h2>
+            </div>
             <p>Branded earbuds on the counter today. Ask the price on WhatsApp and we reply with it.</p>
           </div>
-          <ul class="feats">
-          <li class="feat" style="--tint:var(--t-S)">
+          <ul class="feats" data-stagger>
+          <li class="feat">
             <div class="feat-media"><img src="images/featured/monster-mqt52-black.jpg" alt="Monster Maxstar MQT52 earbuds, black" loading="lazy" width="800" height="800"><span class="feat-colour">Black</span></div>
             <div class="feat-body">
               <span class="code">Monster</span>
               <h3>Maxstar MQT52</h3>
               <p>Wireless gaming earbuds</p>
               <ul class="feat-facts"><li>Bluetooth 5.4</li><li>Noise cancelling</li><li>Mic</li></ul>
-              <a class="btn btn-wa btn-sm" href="https://wa.me/923002504286?text=Assalam%20o%20alaikum%2C%20I%20saw%20the%20Monster%20Maxstar%20MQT52%20%28black%29%20on%20your%20website.%20What%20is%20the%20price%20and%20is%20it%20available%3F" target="_blank" rel="noopener"><i class="ph-bold ph-whatsapp-logo" aria-hidden="true"></i>Ask the price</a>
+              <a class="btn btn-wa btn-sm" href="https://wa.me/923002504286?text=Assalam%20o%20alaikum%2C%20I%20saw%20the%20Monster%20Maxstar%20MQT52%20%28black%29%20on%20your%20website.%20What%20is%20the%20price%20and%20is%20it%20available%3F" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Ask the price</a>
             </div>
           </li>
-          <li class="feat" style="--tint:var(--t-E)">
+          <li class="feat">
             <div class="feat-media"><img src="images/featured/monster-mqt52-white.jpg" alt="Monster Maxstar MQT52 earbuds, white" loading="lazy" width="800" height="800"><span class="feat-colour">White</span></div>
             <div class="feat-body">
               <span class="code">Monster</span>
               <h3>Maxstar MQT52</h3>
               <p>Wireless gaming earbuds</p>
               <ul class="feat-facts"><li>Bluetooth 5.4</li><li>Noise cancelling</li><li>Mic</li></ul>
-              <a class="btn btn-wa btn-sm" href="https://wa.me/923002504286?text=Assalam%20o%20alaikum%2C%20I%20saw%20the%20Monster%20Maxstar%20MQT52%20%28white%29%20on%20your%20website.%20What%20is%20the%20price%20and%20is%20it%20available%3F" target="_blank" rel="noopener"><i class="ph-bold ph-whatsapp-logo" aria-hidden="true"></i>Ask the price</a>
+              <a class="btn btn-wa btn-sm" href="https://wa.me/923002504286?text=Assalam%20o%20alaikum%2C%20I%20saw%20the%20Monster%20Maxstar%20MQT52%20%28white%29%20on%20your%20website.%20What%20is%20the%20price%20and%20is%20it%20available%3F" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Ask the price</a>
             </div>
           </li>
-          <li class="feat" style="--tint:var(--t-D)">
+          <li class="feat">
             <div class="feat-media"><img src="images/featured/lenovo-ht05-white.jpg" alt="Lenovo HT05 earbuds, white" loading="lazy" width="800" height="800"><span class="feat-colour">White</span></div>
             <div class="feat-body">
               <span class="code">Lenovo</span>
               <h3>HT05</h3>
               <p>True wireless Bluetooth earbuds</p>
               <ul class="feat-facts"><li>True wireless</li><li>Charging case</li><li>USB cable in box</li></ul>
-              <a class="btn btn-wa btn-sm" href="https://wa.me/923002504286?text=Assalam%20o%20alaikum%2C%20I%20saw%20the%20Lenovo%20HT05%20%28white%29%20on%20your%20website.%20What%20is%20the%20price%20and%20is%20it%20available%3F" target="_blank" rel="noopener"><i class="ph-bold ph-whatsapp-logo" aria-hidden="true"></i>Ask the price</a>
+              <a class="btn btn-wa btn-sm" href="https://wa.me/923002504286?text=Assalam%20o%20alaikum%2C%20I%20saw%20the%20Lenovo%20HT05%20%28white%29%20on%20your%20website.%20What%20is%20the%20price%20and%20is%20it%20available%3F" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Ask the price</a>
             </div>
           </li>
           </ul>
@@ -147,19 +182,21 @@
     </section>
 
     <!-- Shop -->
-    <section id="shop" class="tint">
+    <section id="shop">
       <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow">The full catalog</span>
-          <h2><span data-count>127</span> products, <em>every price shown</em>.</h2>
+        <div class="section-head split reveal">
+          <div>
+            <span class="eyebrow">The full catalog</span>
+            <h2><span data-count>127</span> products, <em>every price shown</em>.</h2>
+          </div>
           <p>Each product carries a code such as SZ-005. The code goes into your WhatsApp order, so we know exactly which piece you want.</p>
         </div>
         <div class="toolbar">
           <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
           <div class="controls">
-            <label class="field"><i class="ph-bold ph-magnifying-glass" aria-hidden="true"></i>
+            <label class="field"><i class="ph ph-magnifying-glass" aria-hidden="true"></i>
               <input id="search" type="search" placeholder="Search watches, earbuds, codes" aria-label="Search products" autocomplete="off"></label>
-            <label class="field"><i class="ph-bold ph-arrows-down-up" aria-hidden="true"></i>
+            <label class="field"><i class="ph ph-arrows-down-up" aria-hidden="true"></i>
               <select id="sort" aria-label="Sort products">
                 <option value="catalog">Catalog order</option>
                 <option value="low">Price: low to high</option>
@@ -170,7 +207,7 @@
         <p class="result-line" id="result-line" aria-live="polite"></p>
         <ul class="grid" id="grid"></ul>
         <div class="empty" id="empty" hidden>
-          <i class="ph-bold ph-binoculars" aria-hidden="true"></i>
+          <i class="ph ph-binoculars" aria-hidden="true"></i>
           <h3>No product matches that search</h3>
           <p>Try a shorter word such as watch, earbuds or cable, or go back to the full catalog.</p>
           <button class="btn btn-ink" id="clear">Show all products</button>
@@ -179,76 +216,55 @@
       </div>
     </section>
 
-    <!-- How it works -->
-    <section id="how">
-      <div class="wrap">
-        <div class="section-head center reveal">
-          <span class="eyebrow">How it works</span>
-          <h2>From this page <em>to your doorstep</em>.</h2>
-        </div>
-        <ol class="steps reveal">
-          <li><span class="no">1</span><span class="ico i1"><i class="ph-bold ph-hand-tap" aria-hidden="true"></i></span><h3>Pick your products</h3><p>Filter by shelf or search by name, then add what you like to the cart.</p></li>
-          <li><span class="no">2</span><span class="ico i2"><i class="ph-bold ph-shopping-bag" aria-hidden="true"></i></span><h3>Check your cart</h3><p>The cart adds up your total in rupees and keeps it saved on your phone.</p></li>
-          <li><span class="no">3</span><span class="ico i3"><i class="ph-bold ph-whatsapp-logo" aria-hidden="true"></i></span><h3>Send it on WhatsApp</h3><p>One button opens WhatsApp with the codes, quantities and total already written.</p></li>
-          <li><span class="no">4</span><span class="ico i4"><i class="ph-bold ph-handshake" aria-hidden="true"></i></span><h3>Confirm in chat</h3><p>We check stock and agree delivery and payment with you. Nothing is charged on this site.</p></li>
-        </ol>
-      </div>
-    </section>
-
     <!-- FAQ -->
-    <section id="faq" class="tint">
+    <section id="faq">
       <div class="wrap faq-wrap">
         <div class="section-head reveal">
           <span class="eyebrow">Good to know</span>
           <h2>Questions <em>before you order</em>.</h2>
           <p>Anything else, just ask us in the chat.</p>
-          <a class="btn btn-wa" href="https://wa.me/923002504286" target="_blank" rel="noopener"><i class="ph-bold ph-whatsapp-logo" aria-hidden="true"></i>Chat on WhatsApp</a>
+          <a class="btn btn-wa" href="https://wa.me/923002504286" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Chat on WhatsApp</a>
         </div>
         <div class="faq reveal">
-          <details><summary>How do I place an order?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary><p>Add products to the cart, open the cart and press Send order on WhatsApp. WhatsApp opens with your order written out. Press send and we take it from there.</p></details>
-          <details><summary>Do I pay on this website?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary><p>No. This site takes no payment and stores no card details. Payment options are agreed with you in the WhatsApp chat.</p></details>
-          <details><summary>Do you deliver to my city?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary><p>Tell us your city when you send the order. We confirm whether we can deliver there and what the delivery charges are before you pay.</p></details>
-          <details><summary>Are the photos the exact product?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary><p>Most photos come from our own WhatsApp catalog. A few still show only the type of product, so ask us on WhatsApp for the exact piece and color before you confirm.</p></details>
-          <details><summary>What about warranty and returns?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary><p>Ask in the chat before you confirm. We tell you the warranty and return terms for the product you picked.</p></details>
-          <details><summary>Is my order final when I press send?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary><p>No. The message is a request. Your order is final only after we confirm stock, delivery and payment with you.</p></details>
-          <details><summary>What is the SZ code on each product?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary><p>Several products share a name, for example Sports watch digital. The code tells us which one you chose, so the right piece is packed.</p></details>
+          <details><summary>How do I place an order?<i class="ph ph-plus" aria-hidden="true"></i></summary><p>Add products to the cart, open the cart and press Send order on WhatsApp. WhatsApp opens with your order written out. Press send and we take it from there.</p></details>
+          <details><summary>Do I pay on this website?<i class="ph ph-plus" aria-hidden="true"></i></summary><p>No. This site takes no payment and stores no card details. Payment options are agreed with you in the WhatsApp chat.</p></details>
+          <details><summary>Do you deliver to my city?<i class="ph ph-plus" aria-hidden="true"></i></summary><p>Tell us your city when you send the order. We confirm whether we can deliver there and what the delivery charges are before you pay.</p></details>
+          <details><summary>Are the photos the exact product?<i class="ph ph-plus" aria-hidden="true"></i></summary><p>Most photos come from our own WhatsApp catalog. A few still show only the type of product, so ask us on WhatsApp for the exact piece and color before you confirm.</p></details>
+          <details><summary>What about warranty and returns?<i class="ph ph-plus" aria-hidden="true"></i></summary><p>Ask in the chat before you confirm. We tell you the warranty and return terms for the product you picked.</p></details>
+          <details><summary>Is my order final when I press send?<i class="ph ph-plus" aria-hidden="true"></i></summary><p>No. The message is a request. Your order is final only after we confirm stock, delivery and payment with you.</p></details>
+          <details><summary>What is the SZ code on each product?<i class="ph ph-plus" aria-hidden="true"></i></summary><p>Several products share a name, for example Sports watch digital. The code tells us which one you chose, so the right piece is packed.</p></details>
         </div>
       </div>
     </section>
 
     <!-- Final call -->
+    <section id="cta-section">
+      <div class="wrap">
+        <div class="cta reveal" aria-labelledby="cta-title">
+          <div class="cta-copy">
+            <p class="eyebrow"><span data-count>127</span> products · prices shown</p>
+            <h2 id="cta-title">Your next watch is <em>one message away</em>.</h2>
+            <p>Build your cart, send it on WhatsApp and pay only after we confirm the order with you.</p>
+            <div class="row">
+              <a class="btn btn-light" href="#shop">Explore the catalog</a>
+              <a class="btn btn-wa" href="https://wa.me/923002504286" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Chat on WhatsApp</a>
+            </div>
+          </div>
+          <div class="cta-photo" aria-hidden="true"><img class="cta-img" src="images/products/gents-5.jpg" alt="" loading="lazy" width="800" height="800"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-foot">
-    <div class="wrap">
-      <section class="cta reveal" aria-labelledby="cta-title">
-        <div class="cta-copy">
-          <p class="cta-kicker"><span data-count>127</span> products · prices shown</p>
-          <h2 id="cta-title">Your next watch is one message away.</h2>
-          <p>Build your cart, send it on WhatsApp and pay only after we confirm the order with you.</p>
-          <div class="cta-actions">
-            <a class="btn btn-white" href="#shop">Shop the catalog</a>
-            <a class="btn btn-wa" href="https://wa.me/923002504286" target="_blank" rel="noopener"><i class="ph-bold ph-whatsapp-logo" aria-hidden="true"></i>Chat on WhatsApp</a>
-          </div>
-        </div>
-        <div class="cta-photos" aria-hidden="true">
-          <img class="p1" src="images/products/SZ-056.jpg" alt="" loading="lazy" width="300" height="300">
-          <img class="p2" src="images/products/SZ-135.jpg" alt="" loading="lazy" width="300" height="300">
-          <img class="p3" src="images/products/SZ-016.jpg" alt="" loading="lazy" width="300" height="300">
-        </div>
-      </section>
-    </div>
-
-    <div class="foot-strip" aria-hidden="true"><div class="foot-track"><span>Gents watches</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Ladies watches</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Sports and digital</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Smart watches</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Earbuds and audio</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Accessories</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Gents watches</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Ladies watches</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Sports and digital</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Smart watches</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Earbuds and audio</span><i class="ph-fill ph-star-four" aria-hidden="true"></i><span>Accessories</span><i class="ph-fill ph-star-four" aria-hidden="true"></i></div></div>
-
     <div class="wrap foot-grid">
       <div class="foot-brand">
         <a class="brand" href="#top" aria-label="Shamim Zaki home">Shamim Zak<svg class="bud" viewBox="0 0 36 78" aria-hidden="true"><circle cx="16" cy="16" r="16"/><rect x="18" y="14" width="15" height="64" rx="7.5"/></svg><span>.</span></a>
         <p>Watches, earbuds and gadgets. Pick on the site, order on WhatsApp.</p>
-        <a class="foot-wa" href="https://wa.me/923002504286" target="_blank" rel="noopener"><i class="ph-bold ph-whatsapp-logo" aria-hidden="true"></i>+92 300 2504286</a>
+        <a class="foot-wa" href="https://wa.me/923002504286" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>+92 300 2504286</a>
       </div>
-      <nav aria-label="Shelves">
-        <h3>Shelves</h3>
+      <nav aria-label="Collections">
+        <h3>Collections</h3>
         <a href="#shop" data-foot-cat="G">Gents watches</a>
         <a href="#shop" data-foot-cat="L">Ladies watches</a>
         <a href="#shop" data-foot-cat="D">Sports and digital</a>
@@ -264,26 +280,25 @@
         <a href="terms.html">Terms</a>
       </nav>
     </div>
-
+    <p class="foot-word" aria-hidden="true">Shamim Zaki</p>
     <div class="wrap foot-base">
       <p class="copy">© <span id="year">2026</span> Shamim Zaki</p>
-      <a class="foot-top" href="#top">Back to top<i class="ph-bold ph-arrow-up" aria-hidden="true"></i></a>
+      <a class="foot-top" href="#top">Back to top<i class="ph ph-arrow-up" aria-hidden="true"></i></a>
     </div>
-    <p class="foot-word" aria-hidden="true">Shamim Zaki</p>
   </footer>
 
   <!-- Cart -->
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="cart" role="dialog" aria-modal="true" aria-label="Your cart" aria-hidden="true">
     <div class="drawer-head">
-      <div><span class="slip-kicker">Shamim Zaki</span><h2>Your cart (<span data-cart-count>0</span>)</h2></div>
-      <button class="icon-btn" id="cart-close" aria-label="Close cart"><i class="ph-bold ph-x" aria-hidden="true"></i></button>
+      <div><span class="eyebrow">Shamim Zaki</span><h2>Your cart (<span data-cart-count>0</span>)</h2></div>
+      <button class="icon-btn" id="cart-close" aria-label="Close cart"><i class="ph ph-x" aria-hidden="true"></i></button>
     </div>
     <ul class="drawer-body" id="cart-lines"></ul>
     <div class="drawer-foot">
       <div class="total"><span>Total</span><strong id="cart-total">Rs 0</strong></div>
       <p class="fine">Delivery charges are confirmed in chat. Nothing is charged on this site.</p>
-      <a class="btn btn-wa" id="send-order" href="#shop" target="_blank" rel="noopener" aria-disabled="true"><i class="ph-bold ph-whatsapp-logo" aria-hidden="true"></i>Send order on WhatsApp</a>
+      <a class="btn btn-wa" id="send-order" href="#shop" target="_blank" rel="noopener" aria-disabled="true"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Send order on WhatsApp</a>
       <button class="btn btn-white" id="keep-shopping">Keep shopping</button>
     </div>
   </aside>
@@ -296,6 +311,8 @@
     {"@type":"Question","name":"Is my order final when I press send?","acceptedAnswer":{"@type":"Answer","text":"No. Your order is final only after we confirm stock, delivery and payment with you."}}
   ]}
   </script>
-  <script src="js/products.js?v=33"></script>
+  <script src="js/products.js?v=40"></script>
+  <script type="module" src="js/motion.js?v=40"></script>
+  <script type="module" src="js/hero3d.js?v=40"></script>
 </body>
 </html>

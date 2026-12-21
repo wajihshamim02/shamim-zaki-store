@@ -1,7 +1,8 @@
 /*
   Shamim Zaki catalog.
   The products are kept on the server and changed from the admin panel (/admin.html).
-  This file holds the shelves, then loads the products and starts the shop.
+  This file holds the collections, then loads the products and starts the shop.
+  The 3D hero (js/hero3d.js) and the animations (js/motion.js) load on their own as modules.
 
   Categories: G gents watches, L ladies watches, S smart watches,
               D sports and digital, E earbuds and audio, A accessories
@@ -37,7 +38,7 @@ const ASSET_VERSION = (document.currentScript && document.currentScript.src.spli
   catch (e) { try { data = await get('data/products.json'); } catch (e2) { data = { products: [] }; } }
   PRODUCTS = data.products || [];
   const v = ASSET_VERSION;
-  for (const file of ['js/app.js', 'js/hero.js']) {
+  for (const file of ['js/app.js']) {
     await new Promise((done) => {
       const s = document.createElement('script');
       s.src = file + (v ? '?' + v : ''); s.onload = done; s.onerror = done;
