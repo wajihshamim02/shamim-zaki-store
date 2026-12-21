@@ -8,29 +8,33 @@ A catalog website for a shop that sells watches, earbuds and gadgets. Customers 
 
 ## What it does
 
-- Shows 127 products with a photo, a price in rupees and a product code (such as `SZ-005`).
-- Sorts products into six shelves: gents watches, ladies watches, smart watches, sports and digital, earbuds and audio, accessories.
-- Lets the customer search by name or code and filter by shelf.
+- Shows more than 120 products with a photo, a price in rupees and a product code (such as `SZ-005`).
+- Sorts products into six collections: gents watches, ladies watches, smart watches, sports and digital, earbuds and audio, accessories.
+- Lets the customer search by name or code and filter by collection.
 - Keeps the cart on the customer's phone, so it is still there on the next visit.
 - Opens WhatsApp with the whole order already written: codes, quantities and the total.
 
 ## Screenshots
 
-| Hero | Shelves |
+| Hero | New arrivals |
 | --- | --- |
-| ![Hero](docs/hero.jpg) | ![Shelves](docs/shelves.jpg) |
+| ![Hero](docs/hero.jpg) | ![New arrivals](docs/new-arrivals.jpg) |
+
+| How it works | Collections |
+| --- | --- |
+| ![How it works](docs/how-it-works.jpg) | ![Collections](docs/collections.jpg) |
 
 | Featured earbuds | Catalog |
 | --- | --- |
 | ![Featured earbuds](docs/featured.jpg) | ![Catalog](docs/catalog.jpg) |
 
-| How it works | Questions |
+| Questions | Closing panel and footer |
 | --- | --- |
-| ![How it works](docs/how-it-works.jpg) | ![Questions](docs/faq.jpg) |
+| ![Questions](docs/faq.jpg) | ![Closing panel and footer](docs/footer.jpg) |
 
-| Footer | Mobile |
-| --- | --- |
-| ![Footer](docs/footer.jpg) | <img src="docs/mobile-hero.jpg" width="230" alt="Mobile hero"> <img src="docs/mobile-catalog.jpg" width="230" alt="Mobile catalog"> |
+| Mobile |
+| --- |
+| <img src="docs/mobile-hero.jpg" width="230" alt="Mobile hero"> <img src="docs/mobile-catalog.jpg" width="230" alt="Mobile catalog"> |
 
 ## Admin panel
 
@@ -44,13 +48,19 @@ The owner signs in at `/admin.html` with a password and can add a product, chang
 
 Plain HTML, CSS and JavaScript, with no framework and no build step. One small server function handles the catalog.
 
+- **Three.js** draws the wristwatch in the hero. It shows the visitor's own time, tilts with the pointer, spins when dragged and turns as the page scrolls.
+- **Motion** (the plain JavaScript build of Framer Motion) runs the animations: the hero text coming in, sections rising on scroll, the progress line and the photo parallax.
+- Fonts are Newsreader for headings and Hanken Grotesk for text.
+- Both libraries load from a CDN. If they fail to load, the page still shows everything, with a photo in place of the 3D watch.
+
 | File | What it holds |
 | --- | --- |
-| `index.html` | The page, including the hero watch drawn in SVG |
+| `index.html` | The page |
 | `css/styles.css` | Shop styles |
-| `js/products.js` | The shelves, and the code that loads the products |
+| `js/products.js` | The collections, and the code that loads the products |
 | `js/app.js` | Catalog grid, search, filters, cart and the WhatsApp order message |
-| `js/hero.js` | The hero watch, which shows the real time and changes as you scroll |
+| `js/hero3d.js` | The 3D hero watch, built with Three.js |
+| `js/motion.js` | Page animations, built with Motion |
 | `admin.html`, `js/admin.js`, `css/admin.css` | The admin panel |
 | `api/products.js` | Reads the catalog and saves changes from the admin panel |
 | `api/_store.js` | Where the catalog is kept: Vercel Blob online, a local folder on your computer |
