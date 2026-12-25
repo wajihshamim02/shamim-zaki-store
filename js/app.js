@@ -74,13 +74,14 @@
   function cardHTML(p, isNew) {
     return `
       <li class="card" data-code="${p.code}">
-        <div class="card-media">
-          ${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="600" height="600">` : `<div class="no-photo"><i class="ph ph-camera" aria-hidden="true"></i><span>Photo on WhatsApp</span></div>`}
+        <a class="card-media" href="#product-${p.code}" data-open="${p.code}" aria-label="View ${esc(p.name)}">
+          ${p.img ? `<img src="${p.img}" alt="" loading="lazy" width="600" height="600">` : `<div class="no-photo"><i class="ph ph-camera" aria-hidden="true"></i><span>Photo on WhatsApp</span></div>`}
           <span class="card-cat${isNew ? ' new' : ''}">${isNew ? 'New arrival' : esc(catLabel[p.cat])}</span>
-        </div>
+          <span class="card-zoom" aria-hidden="true"><i class="ph ph-magnifying-glass-plus"></i></span>
+        </a>
         <div class="card-body">
           <span class="code">${isNew ? esc(catLabel[p.cat]) : p.code}</span>
-          <h3>${esc(p.name)}</h3>
+          <h3><a href="#product-${p.code}" data-open="${p.code}">${esc(p.name)}</a></h3>
           ${p.note ? `<span class="note">${esc(p.note)}</span>` : ''}
           <div class="card-foot"><span class="price">${rs(p.price)}</span><span class="card-control" data-control>${control(p)}</span></div>
         </div>
@@ -123,7 +124,7 @@
     const q = Math.max(0, Math.min(99, (state.cart[code] || 0) + delta));
     if (q) state.cart[code] = q; else delete state.cart[code];
     save();
-    $$(`.card[data-code="${code}"] [data-control]`).forEach((cell) => { cell.innerHTML = control(byCode[code]); });
+    $$(`[data-code="${code}"] [data-control]`).forEach((cell) => { cell.innerHTML = control(byCode[code]); });
     renderCart();
   }
   document.addEventListener('click', (e) => {
@@ -170,7 +171,7 @@
     send.tabIndex = lines.length ? 0 : -1;
   }
 
-  const drawer = $('#cart'), scrim = $('#scrim');
+  const drawer = $('#cart'), scrim = $('#scrim'), pd = $('#pd');
   let lastFocus = null;
   function openCart() {
     lastFocus = document.activeElement;
@@ -180,7 +181,7 @@
   }
   function closeCart() {
     drawer.classList.remove('open'); scrim.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+    document.body.style.overflow = pd.classList.contains('open') ? 'hidden' : '';
     if (lastFocus) lastFocus.focus();
   }
   $$('[data-open-cart]').forEach((b) => b.addEventListener('click', openCart));
@@ -202,6 +203,195 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
+  /* ---------- Product detail screen ---------- */
+  const stage = $('#pd-stage'), pdImg = $('#pd-img'), pdInfo = $('#pd-info');
+  const MAX_ZOOM = 4;
+  const view = { s: 1, x: 0, y: 0 };
+  let pdCode = null, pdFocus = null;
+  const hashCode = () => { const m = /^#product-(.+)$/.exec(location.hash); return m && byCode[decodeURIComponent(m[1])] ? decodeURIComponent(m[1]) : null; };
+
+  function applyView(animate) {
+    const r = stage.getBoundingClientRect();
+    const mx = (r.width * (view.s - 1)) / 2, my = (r.height * (view.s - 1)) / 2;
+    view.x = Math.max(-mx, Math.min(mx, view.x));
+    view.y = Math.max(-my, Math.min(my, view.y));
+    pdImg.style.transition = animate && !reduced ? 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+    pdImg.style.transform = `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.s})`;
+    stage.classList.toggle('zoomed', view.s > 1.01);
+    $('#pd-level').textContent = Math.round(view.s * 100) + '%';
+    $('#pd-out').disabled = view.s <= 1.01;
+    $('#pd-reset').disabled = view.s <= 1.01;
+    $('#pd-in').disabled = view.s >= MAX_ZOOM - 0.01;
+  }
+  /* Zoom so the point under the pointer stays where it is. px and py are measured from the stage centre. */
+  function zoomAt(px, py, next, animate) {
+    next = Math.max(1, Math.min(MAX_ZOOM, next));
+    const ux = (px - view.x) / view.s, uy = (py - view.y) / view.s;
+    view.s = next;
+    view.x = next === 1 ? 0 : px - ux * next;
+    view.y = next === 1 ? 0 : py - uy * next;
+    applyView(animate);
+  }
+  const fromCentre = (e) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; };
+  function resetView(animate) { view.s = 1; view.x = 0; view.y = 0; applyView(animate); }
+
+  stage.addEventListener('wheel', (e) => {
+    if (stage.classList.contains('empty')) return;
+    e.preventDefault();
+    const [px, py] = fromCentre(e);
+    zoomAt(px, py, view.s * Math.exp(-e.deltaY * 0.0022), false);
+  }, { passive: false });
+
+  const touches = new Map();
+  let lastTap = 0, lastTapAt = [0, 0], moved = 0, pinchGap = 0, pinchMid = [0, 0];
+  const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.pd-tools') || stage.classList.contains('empty')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    stage.setPointerCapture(e.pointerId);
+    touches.set(e.pointerId, fromCentre(e));
+    moved = 0;
+    if (touches.size === 2) { const [a, b] = [...touches.values()]; pinchGap = gap(a, b); pinchMid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!touches.has(e.pointerId)) return;
+    const prev = touches.get(e.pointerId), now = fromCentre(e);
+    touches.set(e.pointerId, now);
+    if (touches.size === 1) {
+      moved += Math.abs(now[0] - prev[0]) + Math.abs(now[1] - prev[1]);
+      if (view.s > 1) { view.x += now[0] - prev[0]; view.y += now[1] - prev[1]; applyView(false); }
+    } else if (touches.size === 2) {
+      const [a, b] = [...touches.values()];
+      const g = gap(a, b), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      moved += 10;
+      if (pinchGap > 0) {
+        view.x += mid[0] - pinchMid[0]; view.y += mid[1] - pinchMid[1];
+        zoomAt(mid[0], mid[1], view.s * (g / pinchGap), false);
+      }
+      pinchGap = g; pinchMid = mid;
+    }
+  });
+  function lift(e) {
+    if (!touches.has(e.pointerId)) return;
+    const at = touches.get(e.pointerId);
+    touches.delete(e.pointerId);
+    pinchGap = 0;
+    if (e.type !== 'pointerup' || touches.size || moved > 8) return;
+    const now = performance.now();
+    if (now - lastTap < 320 && gap(at, lastTapAt) < 30) { zoomAt(at[0], at[1], view.s > 1.01 ? 1 : 2.5, true); lastTap = 0; }
+    else { lastTap = now; lastTapAt = at; }
+  }
+  stage.addEventListener('pointerup', lift);
+  stage.addEventListener('pointercancel', lift);
+  $('#pd-in').addEventListener('click', () => zoomAt(0, 0, view.s * 1.5, true));
+  $('#pd-out').addEventListener('click', () => zoomAt(0, 0, view.s / 1.5, true));
+  $('#pd-reset').addEventListener('click', () => resetView(true));
+  addEventListener('resize', () => { if (pd.classList.contains('open')) applyView(false); });
+
+  function askUrl(p) {
+    const text = ['Assalam o alaikum, I want to ask about this product from the website:', '', `${p.code} ${p.name}`, 'Price: ' + rs(p.price), '', 'Is it available?'].join('\n');
+    return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text);
+  }
+  function renderProduct(p) {
+    const more = PRODUCTS.filter((o) => o.cat === p.cat && o.code !== p.code);
+    const at = PRODUCTS.indexOf(p);
+    const near = [...more].sort((a, b) => Math.abs(PRODUCTS.indexOf(a) - at) - Math.abs(PRODUCTS.indexOf(b) - at)).slice(0, 4);
+    pdInfo.innerHTML = `
+      <div class="pd-head">
+        <span class="pd-cat">${esc(catLabel[p.cat])}</span>
+        <span class="code">${p.code}</span>
+      </div>
+      <h2 id="pd-name">${esc(p.name)}</h2>
+      ${p.note ? `<p class="pd-note">${esc(p.note)}</p>` : ''}
+      <p class="pd-price">${rs(p.price)}</p>
+      <div class="pd-buy" data-code="${p.code}">
+        <span class="pd-control" data-control>${control(p)}</span>
+        <a class="btn btn-wa" href="${askUrl(p)}" target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Ask on WhatsApp</a>
+      </div>
+      <div class="pd-links">
+        <button data-pd-cart><i class="ph ph-shopping-bag" aria-hidden="true"></i>View cart</button>
+        <button data-pd-share><i class="ph ph-share-network" aria-hidden="true"></i>Share this product</button>
+      </div>
+      <ul class="pd-facts">
+        <li><i class="ph ph-tag" aria-hidden="true"></i><span>The price is in rupees. Delivery charges are confirmed in chat.</span></li>
+        <li><i class="ph ph-chats-circle" aria-hidden="true"></i><span>You order on WhatsApp and pay only after we confirm the order with you.</span></li>
+        <li><i class="ph ph-barcode" aria-hidden="true"></i><span>Code ${p.code} goes into your order, so we know exactly which piece you want.</span></li>
+      </ul>
+      ${near.length ? `<div class="pd-more"><h3>More in ${esc(catLabel[p.cat])}</h3><ul>${near.map((o) => `
+        <li><a href="#product-${o.code}" data-open="${o.code}">
+          ${o.img ? `<img src="${o.img}" alt="" loading="lazy" width="200" height="200">` : `<span class="pd-more-nophoto"><i class="ph ph-camera" aria-hidden="true"></i></span>`}
+          <span class="pd-more-name">${esc(o.name)}</span><span class="pd-more-price">${rs(o.price)}</span></a></li>`).join('')}</ul></div>` : ''}`;
+  }
+
+  function showProduct(code) {
+    const p = byCode[code];
+    if (!p) return;
+    const wasOpen = pd.classList.contains('open');
+    if (!wasOpen) pdFocus = document.activeElement;
+    pdCode = code;
+    renderProduct(p);
+    stage.classList.toggle('empty', !p.img);
+    pdImg.classList.remove('loaded');
+    if (p.img) {
+      pdImg.onload = pdImg.onerror = () => pdImg.classList.add('loaded');
+      pdImg.src = p.img; pdImg.alt = p.name;
+      if (pdImg.complete) pdImg.classList.add('loaded');
+    } else { pdImg.removeAttribute('src'); pdImg.alt = ''; }
+    $('#pd-hint').textContent = !p.img ? 'Ask for the photo on WhatsApp' : matchMedia('(hover: none)').matches ? 'Pinch or double tap to zoom' : 'Scroll or double click to zoom, drag to move';
+    resetView(false);
+    pd.classList.add('open'); pd.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    pdInfo.scrollTop = 0; $('.pd-panel').scrollTop = 0;
+    if (!wasOpen) $('#pd-close').focus();
+  }
+  function hideProduct() {
+    if (!pd.classList.contains('open')) return;
+    pd.classList.remove('open'); pd.setAttribute('aria-hidden', 'true');
+    pdCode = null; touches.clear();
+    document.body.style.overflow = drawer.classList.contains('open') ? 'hidden' : '';
+    if (pdFocus && document.contains(pdFocus)) pdFocus.focus({ preventScroll: true });
+  }
+  function openProduct(code) {
+    if (!byCode[code]) return;
+    const url = '#product-' + encodeURIComponent(code);
+    if (pd.classList.contains('open')) history.replaceState({ pd: true }, '', url);
+    else history.pushState({ pd: true }, '', url);
+    showProduct(code);
+  }
+  function closeProduct() {
+    if (history.state && history.state.pd) history.back();
+    else { history.replaceState(null, '', location.pathname + location.search); hideProduct(); }
+  }
+  addEventListener('popstate', () => { const c = hashCode(); if (c) showProduct(c); else hideProduct(); });
+
+  document.addEventListener('click', (e) => {
+    const open = e.target.closest('[data-open]');
+    if (open) { e.preventDefault(); openProduct(open.dataset.open); return; }
+    if (!pd.classList.contains('open')) return;
+    if (e.target.closest('[data-pd-close]')) closeProduct();
+    else if (e.target.closest('[data-pd-cart]')) openCart();
+    else if (e.target.closest('[data-pd-share]')) shareProduct();
+  });
+  async function shareProduct() {
+    const p = byCode[pdCode];
+    if (!p) return;
+    const url = location.origin + location.pathname + '#product-' + encodeURIComponent(p.code);
+    try {
+      if (navigator.share) await navigator.share({ title: p.name, text: `${p.name}, ${rs(p.price)}`, url });
+      else { await navigator.clipboard.writeText(url); toast('Link copied'); }
+    } catch (err) { if (err && err.name !== 'AbortError') toast('Could not share the link'); }
+  }
+  pd.addEventListener('keydown', (e) => {
+    if (e.key === '+' || e.key === '=') zoomAt(0, 0, view.s * 1.5, true);
+    else if (e.key === '-') zoomAt(0, 0, view.s / 1.5, true);
+    else if (e.key === '0') resetView(true);
+    if (e.key !== 'Tab') return;
+    const f = $$('a[href], button', pd).filter((el) => !el.disabled && el.offsetParent !== null && !el.classList.contains('pd-back'));
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+
   /* ---------- Navigation ---------- */
   const toggle = $('#menu-toggle'), menu = $('#mobile-menu');
   function setMenu(open) {
@@ -215,7 +405,9 @@
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (drawer.classList.contains('open')) closeCart(); else setMenu(false);
+    if (drawer.classList.contains('open')) closeCart();
+    else if (pd.classList.contains('open')) closeProduct();
+    else setMenu(false);
   });
 
   const spy = new IntersectionObserver((entries) => {
@@ -230,6 +422,7 @@
   renderArrivals();
   renderGrid();
   renderCart();
+  if (hashCode()) { history.replaceState({ pd: false }, '', location.href); showProduct(hashCode()); }
   window.__szReady = true;
   document.dispatchEvent(new CustomEvent('sz:ready'));
 })();

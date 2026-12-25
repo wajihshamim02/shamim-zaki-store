@@ -71,7 +71,7 @@
     // Newest first, so a product you just added is at the top.
     $('#list').innerHTML = [...list].reverse().map((p) => `
       <li class="a-item" style="--tint:var(--t-${p.cat})">
-        ${p.img ? `<img class="a-thumb" src="${esc(p.img)}" alt="" loading="lazy" width="64" height="64">` : `<span class="a-thumb"><i class="ph-bold ph-camera" aria-hidden="true"></i></span>`}
+        ${p.img ? `<img class="a-thumb" src="${esc(p.img)}" alt="Photo of ${esc(p.name)}. Open to zoom." data-zoom="${esc(p.name)}" tabindex="0" role="button" loading="lazy" width="64" height="64">` : `<span class="a-thumb"><i class="ph-bold ph-camera" aria-hidden="true"></i></span>`}
         <div class="a-info"><span class="a-name">${esc(p.name)}</span>
           <span class="a-meta"><b>${p.code}</b> · ${esc(catLabel[p.cat] || '')}${p.note ? ' · ' + esc(p.note) : ''}</span></div>
         <div class="a-actions"><span class="a-price">${rs(p.price)}</span>
@@ -89,7 +89,7 @@
   const editor = $('#editor');
   $('#f-cat').innerHTML = '<option value="">Choose a shelf</option>' + CATS.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
   function showPhoto(src) {
-    $('#photo-box').innerHTML = src ? `<img src="${esc(src)}" alt="Product photo">` : '<i class="ph-bold ph-camera" aria-hidden="true"></i><span>No photo yet</span>';
+    $('#photo-box').innerHTML = src ? `<img src="${esc(src)}" alt="Product photo. Open to zoom." data-zoom="Product photo" tabindex="0" role="button">` : '<i class="ph-bold ph-camera" aria-hidden="true"></i><span>No photo yet</span>';
     $('#photo-label').textContent = src ? 'Change photo' : 'Choose photo';
     $('#photo-remove').hidden = !src;
   }

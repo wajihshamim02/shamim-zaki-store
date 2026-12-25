@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=41">
   <!-- Animations start hidden only while the Motion script is on its way; if it never arrives, everything shows. -->
   <script>
     document.documentElement.classList.add('motion-pending');
@@ -302,6 +302,27 @@
       <button class="btn btn-white" id="keep-shopping">Keep shopping</button>
     </div>
   </aside>
+  <!-- Product detail -->
+  <div class="pd" id="pd" role="dialog" aria-modal="true" aria-labelledby="pd-name" aria-hidden="true">
+    <div class="pd-back" data-pd-close></div>
+    <div class="pd-panel">
+      <div class="pd-bar">
+        <button class="pd-return" data-pd-close><i class="ph ph-arrow-left" aria-hidden="true"></i><span>Back to shop</span></button>
+        <button class="icon-btn" id="pd-close" data-pd-close aria-label="Close product"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </div>
+      <div class="pd-stage" id="pd-stage" aria-label="Product photo. Scroll, pinch or double tap to zoom, drag to move.">
+        <img id="pd-img" alt="" draggable="false">
+        <div class="pd-tools" id="pd-tools">
+          <button id="pd-out" aria-label="Zoom out"><i class="ph ph-minus" aria-hidden="true"></i></button>
+          <output id="pd-level" aria-live="polite">100%</output>
+          <button id="pd-in" aria-label="Zoom in"><i class="ph ph-plus" aria-hidden="true"></i></button>
+          <button id="pd-reset" aria-label="Reset zoom"><i class="ph ph-arrows-in" aria-hidden="true"></i></button>
+        </div>
+        <p class="pd-hint" id="pd-hint"></p>
+      </div>
+      <div class="pd-info" id="pd-info"></div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="application/ld+json">
@@ -311,7 +332,7 @@
     {"@type":"Question","name":"Is my order final when I press send?","acceptedAnswer":{"@type":"Answer","text":"No. Your order is final only after we confirm stock, delivery and payment with you."}}
   ]}
   </script>
-  <script src="js/products.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
   <script type="module" src="js/motion.js?v=40"></script>
   <script type="module" src="js/hero3d.js?v=40"></script>
 </body>
